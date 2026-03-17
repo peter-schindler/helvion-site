@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Helvion Sturhite LLC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan:    #00f5ff;
+      --magenta: #ff00aa;
+      --green:   #39ff14;
+      --yellow:  #ffe600;
+      --bg:      #060b12;
+      --bg2:     #0a1220;
+      --text:    #d4e8f0;
+      --dim:     #5a7a90;
+      --glass-bg:    rgba(10,18,32,0.82);
+      --glass-edge:  rgba(0,245,255,0.10);
+      --glass-shine: rgba(255,255,255,0.035);
+    }
+
+```
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 20%, rgba(0,40,80,0.45) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 70%, rgba(40,0,60,0.3) 0%, transparent 55%),
+    radial-gradient(ellipse 100% 80% at 50% 100%, rgba(0,20,50,0.4) 0%, transparent 70%),
+    #060b12;
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* GRID OVERLAY — gives backdrop-filter something to blur */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+/* SCANLINES */
+.scanlines {
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.05) 3px, rgba(0,0,0,0.05) 4px);
+  pointer-events: none; z-index: 8999;
+}
+
+/* CANVAS — atmospheric only */
+#particle-canvas { position: fixed; inset: 0; z-index: 1; opacity: 0.18; }
+
+/* BOOT */
+#boot {
+  position: fixed; inset: 0; background: var(--bg); z-index: 10000;
+  display: flex; flex-direction: column; justify-content: center;
+  align-items: flex-start; padding: 80px;
+  transition: opacity .8s ease;
+}
+#boot.fade-out { opacity: 0; pointer-events: none; }
+.boot-line {
+  font-family: 'Share Tech Mono', monospace; font-size: .83rem;
+  letter-spacing: .1em; color: var(--cyan); line-height: 2.1;
+  opacity: 0; animation: bootIn .1s ease forwards;
+}
+.boot-line.dim   { color: var(--dim); }
+.boot-line.green { color: var(--green); }
+.boot-line.mag   { color: var(--magenta); }
+.boot-line.warn  { color: var(--yellow); }
+@keyframes bootIn { to { opacity: 1; } }
+@keyframes blinkCursor { 50% { opacity: 0; } }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 52px;
+  background: rgba(3,5,8,.82);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid rgba(0,245,255,.07);
+  box-shadow: 0 1px 0 rgba(255,255,255,.03), 0 8px 32px rgba(0,0,0,.3);
+}
+.nav-logo {
+  font-family: 'Orbitron', monospace; font-weight: 900; font-size: 1.05rem;
+  letter-spacing: .2em; color: var(--cyan); text-decoration: none;
+  animation: neonFlicker 8s ease-in-out infinite;
+  text-shadow: 0 0 10px rgba(0,245,255,.8), 0 0 30px rgba(0,245,255,.4), 0 0 60px rgba(0,245,255,.15);
+}
+@keyframes neonFlicker {
+  0%,19%,21%,23%,25%,54%,56%,100% { text-shadow: 0 0 10px rgba(0,245,255,.8), 0 0 30px rgba(0,245,255,.4), 0 0 60px rgba(0,245,255,.15); opacity: 1; }
+  20%,24%,55% { text-shadow: none; opacity: .55; }
+}
+.nav-links { display: flex; gap: 44px; list-style: none; }
+.nav-links a {
+  font-family: 'Share Tech Mono', monospace; font-size: .72rem;
+  letter-spacing: .25em; text-transform: uppercase; color: var(--dim);
+  text-decoration: none; position: relative;
+  transition: color .2s, text-shadow .2s;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px; background: var(--cyan); transform: scaleX(0); transition: transform .2s;
+}
+.nav-links a:hover { color: var(--cyan); text-shadow: 0 0 12px rgba(0,245,255,.8); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+/* HERO */
+#hero {
+  position: relative; z-index: 2; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 0 52px; max-width: 1300px; margin: 0 auto;
+}
+.hero-eyebrow {
+  font-family: 'Share Tech Mono', monospace; font-size: .7rem;
+  letter-spacing: .4em; color: var(--magenta); text-transform: uppercase;
+  margin-bottom: 32px; opacity: 0; animation: fadeUp .8s ease forwards .2s;
+  text-shadow: 0 0 16px rgba(255,0,170,.6);
+}
+h1 {
+  font-family: 'Orbitron', monospace; font-weight: 900;
+  font-size: clamp(3.2rem, 9vw, 8rem); line-height: .92;
+  letter-spacing: -.02em; color: #fff;
+  opacity: 0; animation: fadeUp 1s ease forwards .4s;
+}
+h1 .line-glow {
+  display: block; color: var(--cyan);
+  text-shadow: 0 0 20px rgba(0,245,255,.9), 0 0 60px rgba(0,245,255,.35), 0 0 120px rgba(0,245,255,.12);
+  animation: glowPulse 5s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%,100% { text-shadow: 0 0 20px rgba(0,245,255,.9), 0 0 60px rgba(0,245,255,.35), 0 0 120px rgba(0,245,255,.12); }
+  50%      { text-shadow: 0 0 28px rgba(0,245,255,1),  0 0 80px rgba(0,245,255,.5),  0 0 160px rgba(0,245,255,.18); }
+}
+.hero-sub {
+  margin-top: 40px; font-size: 1.2rem; font-weight: 300;
+  color: #7a9db5; max-width: 520px; letter-spacing: .05em; line-height: 1.8;
+  opacity: 0; animation: fadeUp .9s ease forwards .75s;
+}
+.hero-sub strong { color: var(--text); font-weight: 600; }
+.hero-cta {
+  margin-top: 56px; display: flex; gap: 20px; flex-wrap: wrap;
+  opacity: 0; animation: fadeUp .9s ease forwards 1s;
+}
+
+/* BUTTONS */
+.btn-primary {
+  font-family: 'Share Tech Mono', monospace; font-size: .78rem;
+  letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
+  color: #000; background: var(--cyan); padding: 14px 38px;
+  border: none; position: relative;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  box-shadow: 0 0 30px rgba(0,245,255,.5), 0 0 60px rgba(0,245,255,.2);
+  transition: box-shadow .3s, transform .2s; overflow: hidden;
+}
+.btn-primary::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+  transform: translateX(-100%); transition: transform .4s;
+}
+.btn-primary:hover::before { transform: translateX(100%); }
+.btn-primary:hover { box-shadow: 0 0 50px rgba(0,245,255,.9), 0 0 100px rgba(0,245,255,.4); transform: translateY(-2px); }
+.btn-ghost {
+  font-family: 'Share Tech Mono', monospace; font-size: .78rem;
+  letter-spacing: .2em; text-transform: uppercase; text-decoration: none;
+  color: var(--cyan); background: transparent; padding: 13px 38px;
+  border: 1px solid rgba(0,245,255,.3); cursor: none;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  transition: border-color .3s, box-shadow .3s, transform .2s;
+}
+.btn-ghost:hover { border-color: var(--cyan); box-shadow: 0 0 24px rgba(0,245,255,.3), inset 0 0 24px rgba(0,245,255,.05); transform: translateY(-2px); }
+
+/* HUD ORB */
+.hud-orb {
+  position: absolute; bottom: 60px; right: 52px;
+  width: 200px; height: 200px; opacity: 0;
+  animation: fadeUp 1s ease forwards 1.3s;
+}
+.hud-orb svg { width: 100%; height: 100%; }
+
+/* HUD BRACKETS */
+.hud-bracket { position: absolute; width: 20px; height: 20px; opacity: .4; }
+.hud-bracket.tl { top: 0; left: 0; border-top: 1px solid var(--cyan); border-left: 1px solid var(--cyan); }
+.hud-bracket.tr { top: 0; right: 0; border-top: 1px solid var(--cyan); border-right: 1px solid var(--cyan); }
+.hud-bracket.bl { bottom: 0; left: 0; border-bottom: 1px solid var(--cyan); border-left: 1px solid var(--cyan); }
+.hud-bracket.br { bottom: 0; right: 0; border-bottom: 1px solid var(--cyan); border-right: 1px solid var(--cyan); }
+.bracketed { position: relative; padding: 20px; }
+
+/* MARQUEE */
+.marquee-band {
+  position: relative; z-index: 2; overflow: hidden;
+  border-top: 1px solid rgba(0,245,255,.08); border-bottom: 1px solid rgba(0,245,255,.08);
+  background: rgba(0,245,255,.015); padding: 13px 0; white-space: nowrap;
+}
+.marquee-track { display: inline-flex; animation: marqueeScroll 30s linear infinite; }
+.marquee-item {
+  font-family: 'Share Tech Mono', monospace; font-size: .68rem;
+  letter-spacing: .3em; text-transform: uppercase; color: var(--dim);
+  padding: 0 48px; display: inline-flex; align-items: center; gap: 12px;
+}
+.marquee-item .dot { width: 4px; height: 4px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); flex-shrink: 0; }
+.marquee-item.hot { color: var(--magenta); }
+.marquee-item.hot .dot { background: var(--magenta); box-shadow: 0 0 6px var(--magenta); }
+@keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+/* SECTIONS */
+.section-wrap { position: relative; z-index: 2; max-width: 1300px; margin: 0 auto; padding: 120px 52px; }
+.section-label {
+  font-family: 'Share Tech Mono', monospace; font-size: .68rem;
+  letter-spacing: .35em; color: var(--cyan); text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 12px; opacity: .7;
+}
+.section-label::before { content: '▸'; color: var(--magenta); font-size: .6rem; }
+
+/* ABOUT */
+.about-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; }
+.about-heading { font-family: 'Orbitron', monospace; font-weight: 700; font-size: clamp(1.8rem,3vw,2.8rem); line-height: 1.1; color: #fff; margin-top: 24px; }
+.about-heading em { font-style: normal; color: var(--magenta); text-shadow: 0 0 24px rgba(255,0,170,.6); }
+.about-body { font-size: 1.1rem; font-weight: 300; color: var(--text); line-height: 1.9; }
+.about-body p + p { margin-top: 20px; }
+.about-body strong { color: #fff; font-weight: 600; }
+.stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 48px; }
+.stat-box {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid var(--glass-edge);
+  padding: 28px 24px; position: relative; overflow: hidden;
+  transition: border-color .3s, box-shadow .3s;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 4px 24px rgba(0,0,0,0.5);
+}
+.stat-box:hover {
+  border-color: rgba(0,245,255,.24);
+  box-shadow:
+    inset 0 1px 0 rgba(0,245,255,0.07),
+    0 4px 32px rgba(0,0,0,0.6),
+    0 0 20px rgba(0,245,255,0.05);
+}
+.stat-box::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--cyan), transparent); }
+.stat-number { font-family: 'Orbitron', monospace; font-weight: 900; font-size: 1.9rem; color: var(--cyan); text-shadow: 0 0 20px rgba(0,245,255,.6); line-height: 1; }
+.stat-label { font-family: 'Share Tech Mono', monospace; font-size: .62rem; letter-spacing: .2em; color: #5a7a90; margin-top: 8px; }
+
+/* IDENTITY */
+.identity-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 60px; gap: 40px; flex-wrap: wrap; }
+.identity-title { font-family: 'Orbitron', monospace; font-weight: 900; font-size: clamp(2.4rem,5vw,4.8rem); line-height: .93; color: #fff; }
+.identity-title .accent {
+  color: var(--magenta);
+  text-shadow: 0 0 30px rgba(255,0,170,.7), 0 0 80px rgba(255,0,170,.3);
+  animation: neonFlickerMag 10s ease-in-out infinite;
+}
+@keyframes neonFlickerMag {
+  0%,18%,20%,22%,60%,62%,100% { text-shadow: 0 0 30px rgba(255,0,170,.7), 0 0 80px rgba(255,0,170,.3); opacity: 1; }
+  19%,61% { text-shadow: none; opacity: .65; }
+}
+.identity-intro { max-width: 380px; font-size: 1.05rem; font-weight: 300; color: #7a9db5; line-height: 1.85; }
+.manifesto-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-bottom: 2px; }
+.manifesto-card {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid var(--glass-edge);
+  padding: 48px 36px;
+  overflow: hidden;
+  transition: border-color .4s, box-shadow .4s;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 8px 40px rgba(0,0,0,0.6),
+    0 2px 0 rgba(0,0,0,0.4);
+}
+.manifesto-card:hover {
+  border-color: rgba(0,245,255,.22);
+  box-shadow:
+    inset 0 1px 0 rgba(0,245,255,0.08),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 12px 50px rgba(0,0,0,0.7),
+    0 0 30px rgba(0,245,255,0.05);
+}
+.manifesto-card::before {
+  content: ''; position: absolute; top: 0; left: -100%;
+  width: 100%; height: 1px; z-index: 1;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0;
+}
+.manifesto-card:hover::before {
+  opacity: 1;
+  animation: edgeTrace .8s ease forwards;
+}
+.manifesto-card > * { position: relative; z-index: 2; }
+@keyframes edgeTrace { from { left: -100%; } to { left: 100%; } }
+
+.manifesto-wide {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(18,8,28,0.88) 0%, rgba(10,5,18,0.92) 100%);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid rgba(255,0,170,.14);
+  padding: 60px;
+  display: flex; align-items: center; gap: 80px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.04),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 8px 40px rgba(0,0,0,0.6);
+}
+.manifesto-wide::before { display: none; }
+.card-index { font-family: 'Share Tech Mono', monospace; font-size: .62rem; letter-spacing: .3em; color: var(--cyan); opacity: .5; margin-bottom: 20px; }
+.card-title { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 1rem; letter-spacing: .04em; color: #fff; margin-bottom: 16px; }
+.card-body { font-size: .95rem; font-weight: 300; color: #7a9db5; line-height: 1.8; }
+.card-body strong { color: var(--text); font-weight: 600; }
+.wide-quote { font-family: 'Orbitron', monospace; font-size: clamp(1.4rem,2.5vw,2.1rem); font-weight: 700; color: #fff; line-height: 1.25; flex: 1; }
+.wide-quote em { font-style: normal; color: var(--magenta); text-shadow: 0 0 24px rgba(255,0,170,.5); }
+.wide-body { flex: 1; font-size: 1rem; font-weight: 300; color: #7a9db5; line-height: 1.85; }
+.wide-body strong { color: var(--text); font-weight: 600; }
+
+.inspiration-bar {
+  margin-top: 60px;
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  padding: 52px;
+  display: grid; grid-template-columns: auto 1fr; gap: 60px; align-items: center;
+  position: relative; overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 8px 40px rgba(0,0,0,0.55);
+}
+.inspiration-bar::before {
+  content: 'INSPIRATION'; position: absolute; right: -20px; top: 50%;
+  transform: translateY(-50%); font-family: 'Orbitron', monospace;
+  font-size: 7rem; font-weight: 900; color: rgba(0,245,255,.018);
+  white-space: nowrap; pointer-events: none;
+}
+.insp-heading { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 1.6rem; color: var(--cyan); text-shadow: 0 0 20px rgba(0,245,255,.5); white-space: nowrap; margin-top: 10px; }
+.insp-items { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+.insp-item { display: flex; flex-direction: column; gap: 5px; }
+.insp-tag { font-family: 'Share Tech Mono', monospace; font-size: .6rem; letter-spacing: .25em; color: var(--magenta); opacity: .7; }
+.insp-text { font-size: 1rem; font-weight: 600; color: #fff; }
+.insp-sub { font-size: .85rem; font-weight: 300; color: #7a9db5; line-height: 1.55; }
+
+/* CONTACT */
+.contact-inner {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  padding: 72px; position: relative; overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 16px 60px rgba(0,0,0,0.65);
+}
+.contact-inner::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--cyan), var(--magenta), transparent); }
+.contact-inner::after { content: 'CONTACT'; position: absolute; bottom: -24px; right: 40px; font-family: 'Orbitron', monospace; font-size: 8rem; font-weight: 900; color: rgba(0,245,255,.02); line-height: 1; pointer-events: none; }
+.contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.contact-heading { font-family: 'Orbitron', monospace; font-weight: 700; font-size: clamp(1.4rem,2.5vw,2.2rem); color: #fff; line-height: 1.2; margin-top: 20px; }
+.contact-heading span { color: var(--cyan); text-shadow: 0 0 20px rgba(0,245,255,.6); }
+.contact-sub { margin-top: 20px; color: #7a9db5; font-size: 1.05rem; font-weight: 300; }
+.contact-form { display: flex; flex-direction: column; gap: 16px; }
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-group label { font-family: 'Share Tech Mono', monospace; font-size: .62rem; letter-spacing: .28em; color: var(--cyan); text-transform: uppercase; opacity: .6; }
+.field-group input, .field-group textarea {
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(0,245,255,.1);
+  color: var(--text); font-family: 'Rajdhani', sans-serif; font-size: 1rem;
+  padding: 12px 16px; outline: none; resize: none; width: 100%;
+  transition: border-color .25s, box-shadow .25s, background .25s;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.03);
+}
+.field-group input:focus, .field-group textarea:focus {
+  border-color: rgba(0,245,255,.38);
+  background: rgba(0,0,0,.7);
+  box-shadow: inset 0 1px 0 rgba(0,245,255,.06), 0 0 20px rgba(0,245,255,.07);
+}
+.field-group textarea { height: 96px; }
+
+/* FOOTER */
+footer { position: relative; z-index: 2; border-top: 1px solid rgba(0,245,255,.06); padding: 32px 52px; max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+.footer-brand { font-family: 'Orbitron', monospace; font-size: .72rem; font-weight: 700; letter-spacing: .18em; color: var(--cyan); opacity: .5; animation: neonFlicker 12s ease-in-out infinite 4s; }
+.footer-copy { font-family: 'Share Tech Mono', monospace; font-size: .62rem; letter-spacing: .1em; color: var(--dim); }
+.status-dot { display: inline-flex; align-items: center; gap: 8px; font-family: 'Share Tech Mono', monospace; font-size: .62rem; letter-spacing: .15em; color: var(--green); opacity: .7; }
+.status-dot::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s ease-in-out infinite; }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* SCROLL REVEAL */
+.reveal { opacity: 0; transform: translateY(32px); transition: opacity .9s ease, transform .9s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 18px 24px; }
+  .nav-links { display: none; }
+  #hero { padding: 100px 24px 60px; justify-content: center; }
+  .hud-orb { display: none; }
+  .section-wrap { padding: 80px 24px; }
+  .about-grid { grid-template-columns: 1fr; gap: 40px; }
+  .stat-row { grid-template-columns: 1fr 1fr; }
+  .manifesto-grid { grid-template-columns: 1fr; }
+  .manifesto-wide { flex-direction: column; gap: 32px; padding: 40px 28px; }
+  .inspiration-bar { grid-template-columns: 1fr; gap: 32px; padding: 32px; }
+  .insp-items { grid-template-columns: 1fr 1fr; }
+  .contact-inner { padding: 40px 28px; }
+  .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+  footer { flex-direction: column; gap: 12px; text-align: center; padding: 24px; }
+  #boot { padding: 36px; }
+}
+```
+
+  </style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+<canvas id="particle-canvas"></canvas>
+<!-- BOOT SCREEN -->
+<div id="boot"><div id="boot-lines"></div></div>
+
+<!-- NAV -->
+
+<nav>
+  <a href="#" class="nav-logo">HELVION</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#identity">Identity</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+
+<section id="hero">
+  <div class="hero-eyebrow">Helvion Sturhite LLC &mdash; Est. 2024</div>
+  <h1>
+    BUILDING<br>
+    <span class="line-glow">THE FUTURE</span><br>
+    OF MEDIA
+  </h1>
+  <p class="hero-sub">
+    At the intersection of <strong>entertainment, healthcare, and technology</strong> — building products and media for the next generation.
+  </p>
+  <div class="hero-cta">
+    <a href="#about" class="btn-primary">Learn More</a>
+    <a href="#contact" class="btn-ghost">Get in Touch</a>
+  </div>
+  <div class="hud-orb">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="90" stroke="#00f5ff" stroke-width=".5" stroke-dasharray="6 6" style="animation:rotateSlow 25s linear infinite;transform-origin:100px 100px"/>
+      <circle cx="100" cy="100" r="70" stroke="#ff00aa" stroke-width=".5" stroke-dasharray="3 9" style="animation:rotateSlow 18s linear infinite reverse;transform-origin:100px 100px"/>
+      <circle cx="100" cy="100" r="50" stroke="#00f5ff" stroke-width=".5" opacity=".4"/>
+      <circle cx="100" cy="100" r="30" stroke="#ff00aa" stroke-width=".5" stroke-dasharray="2 4" style="animation:rotateSlow 10s linear infinite;transform-origin:100px 100px"/>
+      <line x1="100" y1="10" x2="100" y2="190" stroke="#00f5ff" stroke-width=".5" opacity=".2"/>
+      <line x1="10" y1="100" x2="190" y2="100" stroke="#00f5ff" stroke-width=".5" opacity=".2"/>
+      <line x1="27" y1="27" x2="173" y2="173" stroke="#ff00aa" stroke-width=".3" opacity=".2"/>
+      <line x1="173" y1="27" x2="27" y2="173" stroke="#ff00aa" stroke-width=".3" opacity=".2"/>
+      <circle cx="100" cy="100" r="5" fill="#00f5ff" opacity=".9"/>
+      <circle cx="100" cy="100" r="12" stroke="#00f5ff" stroke-width=".5" opacity=".5"/>
+      <circle cx="100" cy="10" r="2" fill="#ff00aa" opacity=".8"/>
+      <circle cx="100" cy="190" r="2" fill="#ff00aa" opacity=".8"/>
+      <circle cx="10" cy="100" r="2" fill="#00f5ff" opacity=".8"/>
+      <circle cx="190" cy="100" r="2" fill="#00f5ff" opacity=".8"/>
+      <text x="108" y="96" font-family="Share Tech Mono" font-size="6" fill="#00f5ff" opacity=".5">HLV-01</text>
+      <text x="108" y="106" font-family="Share Tech Mono" font-size="6" fill="#ff00aa" opacity=".4">ONLINE</text>
+    </svg>
+  </div>
+</section>
+
+<!-- MARQUEE 1 -->
+
+<div class="marquee-band">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="dot"></span>Helvion Sturhite LLC</span>
+    <span class="marquee-item hot"><span class="dot"></span>Entertainment</span>
+    <span class="marquee-item"><span class="dot"></span>Healthcare</span>
+    <span class="marquee-item hot"><span class="dot"></span>Technology</span>
+    <span class="marquee-item"><span class="dot"></span>Future-Poised</span>
+    <span class="marquee-item hot"><span class="dot"></span>AI-Native Infrastructure</span>
+    <span class="marquee-item"><span class="dot"></span>Built in the USA</span>
+    <span class="marquee-item hot"><span class="dot"></span>Signal Over Noise</span>
+    <span class="marquee-item"><span class="dot"></span>Systems Operational</span>
+    <span class="marquee-item hot"><span class="dot"></span>Next Generation Media</span>
+    <span class="marquee-item"><span class="dot"></span>Helvion Sturhite LLC</span>
+    <span class="marquee-item hot"><span class="dot"></span>Entertainment</span>
+    <span class="marquee-item"><span class="dot"></span>Healthcare</span>
+    <span class="marquee-item hot"><span class="dot"></span>Technology</span>
+    <span class="marquee-item"><span class="dot"></span>Future-Poised</span>
+    <span class="marquee-item hot"><span class="dot"></span>AI-Native Infrastructure</span>
+    <span class="marquee-item"><span class="dot"></span>Built in the USA</span>
+    <span class="marquee-item hot"><span class="dot"></span>Signal Over Noise</span>
+    <span class="marquee-item"><span class="dot"></span>Systems Operational</span>
+    <span class="marquee-item hot"><span class="dot"></span>Next Generation Media</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+
+<section id="about">
+  <div class="section-wrap">
+    <div class="about-grid">
+      <div>
+        <div class="section-label reveal">About</div>
+        <h2 class="about-heading reveal">Intelligence<br>at the<br><em>core</em></h2>
+      </div>
+      <div>
+        <div class="about-body reveal">
+          <p>Helvion Sturhite LLC is a <strong>technology and media company</strong> operating at the intersection of entertainment, healthcare, and technology. We develop consumer applications, digital media properties, and intelligent software that inform, engage, and improve lives.</p>
+          <p>From original content to purpose-built software, our work spans industries — united by a commitment to <strong>thoughtful design, rigorous execution, and meaningful impact</strong> at every layer of the product.</p>
+          <p>Based in the United States, Helvion operates as a lean, vertically integrated studio: from foundational infrastructure to final distribution, every layer is built in-house.</p>
+        </div>
+        <div class="stat-row reveal">
+          <div class="stat-box bracketed">
+            <div class="hud-bracket tl"></div><div class="hud-bracket br"></div>
+            <div class="stat-number">ENT</div><div class="stat-label">Entertainment</div>
+          </div>
+          <div class="stat-box bracketed">
+            <div class="hud-bracket tl"></div><div class="hud-bracket br"></div>
+            <div class="stat-number">MED</div><div class="stat-label">Healthcare</div>
+          </div>
+          <div class="stat-box bracketed">
+            <div class="hud-bracket tl"></div><div class="hud-bracket br"></div>
+            <div class="stat-number">TECH</div><div class="stat-label">Technology</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE 2 reversed -->
+
+<div class="marquee-band">
+  <div class="marquee-track" style="animation-direction:reverse;animation-duration:38s;">
+    <span class="marquee-item hot"><span class="dot"></span>Est. 2024</span>
+    <span class="marquee-item"><span class="dot"></span>Neon Realism</span>
+    <span class="marquee-item hot"><span class="dot"></span>First Principles</span>
+    <span class="marquee-item"><span class="dot"></span>Frontier Operators</span>
+    <span class="marquee-item hot"><span class="dot"></span>10 Years Ahead</span>
+    <span class="marquee-item"><span class="dot"></span>Cross-Industry by Design</span>
+    <span class="marquee-item hot"><span class="dot"></span>The Future is Now</span>
+    <span class="marquee-item"><span class="dot"></span>Built, Not Generated</span>
+    <span class="marquee-item hot"><span class="dot"></span>Est. 2024</span>
+    <span class="marquee-item"><span class="dot"></span>Neon Realism</span>
+    <span class="marquee-item hot"><span class="dot"></span>First Principles</span>
+    <span class="marquee-item"><span class="dot"></span>Frontier Operators</span>
+    <span class="marquee-item hot"><span class="dot"></span>10 Years Ahead</span>
+    <span class="marquee-item"><span class="dot"></span>Cross-Industry by Design</span>
+    <span class="marquee-item hot"><span class="dot"></span>The Future is Now</span>
+    <span class="marquee-item"><span class="dot"></span>Built, Not Generated</span>
+  </div>
+</div>
+
+<!-- IDENTITY -->
+
+<section id="identity">
+  <div class="section-wrap">
+    <div class="identity-header reveal">
+      <h2 class="identity-title">THE HELVION<br><span class="accent">IDENTITY</span></h2>
+      <p class="identity-intro">We don't follow trends. We study signals, build conviction, and ship work that feels like it arrived from a few years ahead. This is our ethos — and it runs through everything we make.</p>
+    </div>
+    <div class="manifesto-grid">
+      <div class="manifesto-card reveal">
+        <div class="card-index">01 — STYLE</div>
+        <div class="card-title">Neon Realism</div>
+        <div class="card-body">We embrace a visual and editorial language that is <strong>sharp, cinematic, and unapologetically modern</strong>. High contrast. Deliberate tension between precision and energy. Our aesthetic doesn't whisper — it transmits.</div>
+      </div>
+      <div class="manifesto-card reveal">
+        <div class="card-index">02 — CRAFT</div>
+        <div class="card-title">Built, Not Generated</div>
+        <div class="card-body">Tools are accelerants, not replacements for judgment. Every product, every piece of content, every system we ship is <strong>designed with intent</strong> — architected by humans who care, powered by technology that scales.</div>
+      </div>
+      <div class="manifesto-card reveal">
+        <div class="card-index">03 — REACH</div>
+        <div class="card-title">Cross-Industry by Design</div>
+        <div class="card-body">Entertainment. Healthcare. Technology. These aren't silos — they're a <strong>convergence zone</strong>. The most interesting problems live at the edges where disciplines collide. That's where we operate.</div>
+      </div>
+      <div class="manifesto-card manifesto-wide reveal">
+        <div class="wide-quote">The future doesn't wait.<br>We're not catching up —<br><em>we're already there.</em></div>
+        <div class="wide-body">Helvion is built on the conviction that the next era of media, software, and human experience is being written <strong>right now</strong> — not by institutions hedging their bets, but by lean, focused operators who see clearly and move decisively. We build as if the future is already here, because for us, it is.</div>
+      </div>
+    </div>
+    <div class="inspiration-bar reveal">
+      <div>
+        <div class="section-label">Drawn From</div>
+        <div class="insp-heading">INSPIRATION</div>
+      </div>
+      <div class="insp-items">
+        <div class="insp-item">
+          <div class="insp-tag">Visual</div>
+          <div class="insp-text">Cyberpunk & Noir</div>
+          <div class="insp-sub">The aesthetic of systems under pressure — beautiful, urgent, alive.</div>
+        </div>
+        <div class="insp-item">
+          <div class="insp-tag">Philosophy</div>
+          <div class="insp-text">First Principles</div>
+          <div class="insp-sub">Strip the problem to its core. Rebuild from the ground up, every time.</div>
+        </div>
+        <div class="insp-item">
+          <div class="insp-tag">Mentality</div>
+          <div class="insp-text">Frontier Operators</div>
+          <div class="insp-sub">Missionaries over mercenaries. Vision-led, execution-obsessed.</div>
+        </div>
+        <div class="insp-item">
+          <div class="insp-tag">Horizon</div>
+          <div class="insp-text">10 Years Ahead</div>
+          <div class="insp-sub">We build for where the world is going, not where it currently stands.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+
+<section id="contact">
+  <div class="section-wrap" style="padding-bottom:160px;">
+    <div class="contact-inner">
+      <div class="contact-grid">
+        <div class="reveal">
+          <div class="section-label">Contact</div>
+          <h2 class="contact-heading">Let's build<br>something<br><span>signal-worthy.</span></h2>
+          <p class="contact-sub">Press inquiries, partnership opportunities, or general questions — reach out and we'll respond promptly.</p>
+        </div>
+        <div class="contact-form reveal">
+          <div class="field-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" placeholder="Your name" autocomplete="off"/>
+          </div>
+          <div class="field-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="your@email.com" autocomplete="off"/>
+          </div>
+          <div class="field-group">
+            <label for="message">Message</label>
+            <textarea id="message" placeholder="Tell us what you're working on..."></textarea>
+          </div>
+          <div style="margin-top:8px;">
+            <button class="btn-primary" onclick="handleSubmit()" style="width:100%;font-size:.76rem;">Send Transmission</button>
+          </div>
+          <div id="form-feedback" style="font-family:'Share Tech Mono',monospace;font-size:.7rem;color:var(--green);letter-spacing:.15em;height:20px;margin-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="footer-brand">HELVION STURHITE LLC</div>
+  <div class="status-dot">Systems Operational</div>
+  <div class="footer-copy">&copy; 2024&ndash;2026 Helvion Sturhite LLC. All rights reserved.</div>
+</footer>
+
+<script>
+// ══════════════════════════════════
+// BOOT SEQUENCE
+// ══════════════════════════════════
+const bootLines = [
+  { text: 'HELVION OS v2.6.1 — INITIALIZING...', cls: '', delay: 0 },
+  { text: '─────────────────────────────────────', cls: 'dim', delay: 120 },
+  { text: '[ OK ] Loading kernel modules...', cls: 'green', delay: 280 },
+  { text: '[ OK ] Mounting intelligence layer...', cls: 'green', delay: 460 },
+  { text: '[ OK ] Establishing network uplink...', cls: 'green', delay: 620 },
+  { text: '[ WARN ] Legacy protocols detected — bypassing', cls: 'warn', delay: 780 },
+  { text: '[ OK ] Entertainment subsystem online', cls: 'green', delay: 960 },
+  { text: '[ OK ] Healthcare subsystem online', cls: 'green', delay: 1100 },
+  { text: '[ OK ] Technology subsystem online', cls: 'green', delay: 1240 },
+  { text: '─────────────────────────────────────', cls: 'dim', delay: 1360 },
+  { text: '[ OK ] Identity matrix authenticated', cls: 'green', delay: 1460 },
+  { text: '[ OK ] All systems nominal', cls: 'green', delay: 1580 },
+  { text: '─────────────────────────────────────', cls: 'dim', delay: 1680 },
+  { text: 'WELCOME TO HELVION. THE FUTURE IS NOW.', cls: 'mag', delay: 1840 },
+];
+
+const bootContainer = document.getElementById('boot-lines');
+const bootEl = document.getElementById('boot');
+bootLines.forEach(({ text, cls, delay }) => {
+  setTimeout(() => {
+    const line = document.createElement('div');
+    line.className = 'boot-line' + (cls ? ' ' + cls : '');
+    line.textContent = text;
+    bootContainer.appendChild(line);
+    bootContainer.scrollTop = bootContainer.scrollHeight;
+  }, delay);
+});
+setTimeout(() => {
+  bootEl.classList.add('fade-out');
+  setTimeout(() => bootEl.style.display = 'none', 900);
+}, 3000);
+
+
+// ══════════════════════════════════
+// PARTICLE CANVAS
+// ══════════════════════════════════
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles;
+const mouse = { x: -9999, y: -9999 };
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function initParticles() {
+  const count = Math.min(Math.floor((W * H) / 12000), 120);
+  particles = Array.from({ length: count }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    vx: (Math.random() - .5) * .35,
+    vy: (Math.random() - .5) * .35,
+    r: Math.random() * 1.4 + .4,
+    color: Math.random() > .72 ? '#ff00aa' : '#00f5ff',
+  }));
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const maxDist = 130, mouseDist = 170;
+
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    const dx = p.x - mouse.x, dy = p.y - mouse.y;
+    const d = Math.hypot(dx, dy);
+    if (d < mouseDist) {
+      const f = (mouseDist - d) / mouseDist * .5;
+      p.vx += dx / d * f; p.vy += dy / d * f;
+      const spd = Math.hypot(p.vx, p.vy);
+      if (spd > 1.8) { p.vx = p.vx / spd * 1.8; p.vy = p.vy / spd * 1.8; }
+    }
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 8;
+    ctx.globalAlpha = .65;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+  });
+
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d = Math.hypot(dx, dy);
+      if (d < maxDist) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0,245,255,${(1 - d / maxDist) * .22})`;
+        ctx.lineWidth = .5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize', () => { resize(); initParticles(); });
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+resize(); initParticles(); draw();
+
+
+// ══════════════════════════════════
+// SCROLL REVEAL
+// ══════════════════════════════════
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+
+// ══════════════════════════════════
+// FORM
+// ══════════════════════════════════
+function handleSubmit() {
+  const n = document.getElementById('name').value.trim();
+  const e = document.getElementById('email').value.trim();
+  const m = document.getElementById('message').value.trim();
+  const fb = document.getElementById('form-feedback');
+  if (!n || !e || !m) {
+    fb.style.color = 'var(--magenta)';
+    fb.textContent = '> ERROR: All fields required.';
+    return;
+  }
+  fb.style.color = 'var(--green)';
+  fb.textContent = '> Transmission received. Stand by.';
+  document.getElementById('name').value = '';
+  document.getElementById('email').value = '';
+  document.getElementById('message').value = '';
+}
+</script>
+
+</body>
+</html>
